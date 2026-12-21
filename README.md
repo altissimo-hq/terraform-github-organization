@@ -209,3 +209,15 @@ Work through these steps, then read the plan carefully before applying.
 7. **Archive on destroy (v1.0.20).** Every repository shows an in-place update
    setting `archive_on_destroy = true`. From then on, removing a repository from
    the map archives it instead of deleting it.
+
+## Using this module with an AI agent
+
+Altissimo publishes an [agent skill](https://github.com/altissimo-hq/agent-skills) for its
+Terraform modules. It teaches AI coding agents how this module behaves, what to check
+before an apply, how to upgrade it, and how to report a problem.
+
+- **Claude Code:** `/plugin marketplace add altissimo-hq/agent-skills`, then
+  `/plugin install terraform-modules@altissimo-skills`
+- **Codex:** `codex plugin marketplace add https://github.com/altissimo-hq/agent-skills.git`,
+  then `codex plugin add terraform-modules@altissimo-skills`
+- **Other agents:** see the [agent-skills README](https://github.com/altissimo-hq/agent-skills#readme).
