@@ -1,3 +1,33 @@
+# Altissimo - GitHub Organization (Terraform Module)
+
+The repo contains a terraform module for managing one GitHub organization: its settings, admins and members, teams, repositories (with default branches, Pages and collaborators) and vulnerability alerts.
+
+`altissimo-hq/terraform-github-organization`
+
+## Usage
+
+```hcl
+provider "github" {
+  owner = "example-org" # required: the module creates everything under the provider's owner
+  token = var.github_token
+}
+
+module "organization" {
+  source  = "altissimo-hq/organization/github"
+  version = "~> 2.0"
+
+  organization = "example-org"
+
+  repositories = {
+    "example-repo" = {
+      description = "An example repository"
+    }
+  }
+}
+```
+
+The module has no `provider` block of its own (since 2.0.0): it uses your `github` provider, which must set `owner` to the organization and use a token with admin rights on it. That also lets the module be used with `count`, `for_each` and `depends_on`.
+
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 
@@ -46,7 +76,6 @@ No modules.
 | <a name="input_repositories"></a> [repositories](#input\_repositories) | Map of GitHub Repos to Create | <pre>map(object({<br/>    description          = optional(string)<br/>    default_branch       = optional(string) # unmanaged when unset; the branch must already exist<br/>    homepage_url         = optional(string)<br/>    visibility           = optional(string)<br/>    has_issues           = optional(bool)<br/>    has_projects         = optional(bool)<br/>    has_wiki             = optional(bool)<br/>    gitignore_template   = optional(string)<br/>    license_template     = optional(string)<br/>    vulnerability_alerts = optional(bool)<br/><br/>    allow_auto_merge            = optional(bool)<br/>    allow_merge_commit          = optional(bool)<br/>    allow_rebase_merge          = optional(bool)<br/>    allow_squash_merge          = optional(bool)<br/>    delete_branch_on_merge      = optional(bool)<br/>    squash_merge_commit_title   = optional(string) # defaults to PR_TITLE (GitHub's own default is COMMIT_OR_PR_TITLE)<br/>    squash_merge_commit_message = optional(string) # defaults to PR_BODY (GitHub's own default is COMMIT_MESSAGES)<br/>    pages                       = optional(bool)<br/>    pages_cname                 = optional(string)<br/>    pages_https_enforced        = optional(bool) # unmanaged when unset; requires pages_cname<br/>    pages_path                  = optional(string)<br/>    topics                      = optional(list(string))<br/>    teams                       = optional(map(string)) # team name -> permission (pull, push, maintain, admin)<br/>    collaborators               = optional(map(string)) # username -> permission (pull, triage, push, maintain, admin)<br/><br/>    archived           = optional(bool) # GitHub cannot unarchive via the API; this is one-way<br/>    archive_on_destroy = optional(bool) # defaults to true: removing a repo from the map archives it<br/>  }))</pre> | `{}` | no |
 | <a name="input_settings"></a> [settings](#input\_settings) | Map of GitHub Organization Settings | <pre>object({<br/>    billing_email    = optional(string)<br/>    blog             = optional(string)<br/>    company          = optional(string)<br/>    description      = optional(string)<br/>    email            = optional(string)<br/>    location         = optional(string)<br/>    name             = optional(string)<br/>    twitter_username = optional(string)<br/><br/>    has_organization_projects = optional(bool)<br/>    has_repository_projects   = optional(bool)<br/><br/>    default_repository_permission            = optional(string)<br/>    members_can_create_internal_repositories = optional(bool)<br/>    members_can_create_pages                 = optional(bool)<br/>    members_can_create_private_pages         = optional(bool)<br/>    members_can_create_private_repositories  = optional(bool)<br/>    members_can_create_public_pages          = optional(bool)<br/>    members_can_create_public_repositories   = optional(bool)<br/>    members_can_create_repositories          = optional(bool)<br/>    members_can_fork_private_repositories    = optional(bool)<br/>    web_commit_signoff_required              = optional(bool)<br/><br/>    advanced_security_enabled_for_new_repositories               = optional(bool)<br/>    dependabot_alerts_enabled_for_new_repositories               = optional(bool)<br/>    dependabot_security_updates_enabled_for_new_repositories     = optional(bool)<br/>    dependency_graph_enabled_for_new_repositories                = optional(bool)<br/>    secret_scanning_enabled_for_new_repositories                 = optional(bool)<br/>    secret_scanning_push_protection_enabled_for_new_repositories = optional(bool)<br/><br/>  })</pre> | `null` | no |
 | <a name="input_teams"></a> [teams](#input\_teams) | Map of GitHub Teams to Create | <pre>map(object({<br/>    description    = optional(string)<br/>    privacy        = optional(string)<br/>    parent_team_id = optional(string)<br/><br/>    maintainers = optional(list(string))<br/>    members     = optional(list(string))<br/>  }))</pre> | `{}` | no |
-| <a name="input_token"></a> [token](#input\_token) | GitHub Personal Access Token | `string` | n/a | yes |
 
 ## Outputs
 
@@ -142,6 +171,14 @@ moved {
   to   = module.organization.github_repository_collaborator.collaborator["<repo>:<username>"]
 }
 ```
+
+## Upgrading to v2.0.0
+
+v2.0.0 removes the module's own `provider "github"` block and its `token` input.
+
+1. Make sure your `github` provider sets `owner` to the organization (the same value as `organization`) and has the token.
+2. Remove `token = ...` from the module block and set `version = "2.0.0"`.
+3. Run `terraform init -upgrade` and plan. Expect no changes: the module's resources move to your provider on the next apply without being recreated.
 
 ## Upgrading from v1.0.10 or earlier
 

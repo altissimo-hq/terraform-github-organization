@@ -104,8 +104,3 @@ variable "teams" {
   }))
   default = {}
 }
-
-variable "token" {
-  description = "GitHub Personal Access Token"
-  type        = string
-}
