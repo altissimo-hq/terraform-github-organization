@@ -6,8 +6,3 @@ terraform {
     }
   }
 }
-
-provider "github" {
-  owner = var.organization
-  token = var.token
-}

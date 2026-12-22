@@ -1,6 +1,15 @@
 data "github_repository" "repo" {
   for_each = toset(local.repositories)
   name     = each.key
+
+  # Resources are created under the caller's provider owner, so make sure it
+  # is this organization and not the token's own user.
+  lifecycle {
+    postcondition {
+      condition     = self.full_name == "${var.organization}/${each.key}"
+      error_message = "The github provider's owner must be set to the organization (owner = \"${var.organization}\")."
+    }
+  }
 }
 
 data "github_repositories" "org" {
