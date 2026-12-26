@@ -1,11 +1,11 @@
 variable "admins" {
-  description = "Map of GitHub Organization Admins"
+  description = "Logins of the organization's admins. Authoritative: removing a login removes that person from the organization."
   type        = list(string)
   default     = []
 }
 
 variable "members" {
-  description = "Map of GitHub Organization Members"
+  description = "Logins of the organization's members. Authoritative: removing a login removes that person from the organization."
   type        = list(string)
   default     = []
 }
@@ -16,7 +16,7 @@ variable "organization" {
 }
 
 variable "repositories" {
-  description = "Map of GitHub Repos to Create"
+  description = "Repositories to create or manage, keyed by name. A repository's teams must be keys of teams."
   type = map(object({
     description          = optional(string)
     default_branch       = optional(string) # unmanaged when unset; the branch must already exist
@@ -56,9 +56,9 @@ variable "repositories" {
 }
 
 variable "settings" {
-  description = "Map of GitHub Organization Settings"
+  description = "Organization settings. null (the default) leaves them alone. When set, billing_email is required, and every setting left out is set to the module's default (see the README), not left as it is."
   type = object({
-    billing_email    = optional(string)
+    billing_email    = string
     blog             = optional(string)
     company          = optional(string)
     description      = optional(string)
@@ -93,7 +93,7 @@ variable "settings" {
 }
 
 variable "teams" {
-  description = "Map of GitHub Teams to Create"
+  description = "Teams to create, keyed by name. Each team's maintainers and members lists are authoritative."
   type = map(object({
     description    = optional(string)
     privacy        = optional(string)
