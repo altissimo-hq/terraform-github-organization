@@ -53,6 +53,7 @@ The module has no `provider` block of its own (since 2.0.0): it uses your `githu
 
 | Name | Version |
 | ---- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.3 |
 | <a name="requirement_github"></a> [github](#requirement\_github) | >= 6.13 |
 
 ## Providers
