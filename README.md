@@ -1,5 +1,13 @@
 # Altissimo - GitHub Organization (Terraform Module)
 
+[![Validate](https://github.com/altissimo-hq/terraform-github-organization/actions/workflows/validate.yaml/badge.svg)](https://github.com/altissimo-hq/terraform-github-organization/actions/workflows/validate.yaml)
+[![Terraform Registry](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fregistry.terraform.io%2Fv1%2Fmodules%2Faltissimo-hq%2Forganization%2Fgithub&query=%24.version&label=Terraform%20Registry&prefix=v&logo=terraform&logoColor=white&color=7B42BC)](https://registry.terraform.io/modules/altissimo-hq/organization/github/latest)
+[![Downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fregistry.terraform.io%2Fv1%2Fmodules%2Faltissimo-hq%2Forganization%2Fgithub&query=%24.downloads&label=downloads&color=blue)](https://registry.terraform.io/modules/altissimo-hq/organization/github/latest)
+[![Terraform >=1.3](https://img.shields.io/badge/Terraform-%3E%3D1.3-844FBA?logo=terraform&logoColor=white)](https://github.com/altissimo-hq/terraform-github-organization/blob/main/main.tf)
+[![GitHub Provider >=6.13](https://img.shields.io/badge/github-%3E%3D6.13-181717?logo=github&logoColor=white)](https://registry.terraform.io/providers/integrations/github/latest)
+[![Agent Skill](https://img.shields.io/badge/Agent_Skill-altissimo--hq%2Fagent--skills-0A7EA4)](https://github.com/altissimo-hq/agent-skills)
+[![License](https://img.shields.io/github/license/altissimo-hq/terraform-github-organization)](https://github.com/altissimo-hq/terraform-github-organization/blob/main/LICENSE)
+
 A Terraform module that manages one GitHub organization: its settings, admins and members, teams, repositories (with default branches, Pages and collaborators) and vulnerability alerts.
 
 Published on the Terraform Registry as [`altissimo-hq/organization/github`](https://registry.terraform.io/modules/altissimo-hq/organization/github).
