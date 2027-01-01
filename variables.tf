@@ -56,9 +56,9 @@ variable "repositories" {
 }
 
 variable "settings" {
-  description = "Organization settings. null (the default) leaves them alone. When set, billing_email is required, and every setting left out is set to the module's default (see the README), not left as it is."
+  description = "Organization settings. null (the default) leaves them alone. When set, any field left out keeps the organization's current live value on GitHub (and Terraform will not correct drift on omitted fields)."
   type = object({
-    billing_email    = string
+    billing_email    = optional(string)
     blog             = optional(string)
     company          = optional(string)
     description      = optional(string)

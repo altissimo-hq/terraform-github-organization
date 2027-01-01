@@ -22,7 +22,7 @@ provider "github" {
 
 module "organization" {
   source  = "altissimo-hq/organization/github"
-  version = "~> 2.0"
+  version = "~> 3.0"
 
   organization = "example-org"
 
@@ -41,18 +41,7 @@ The module has no `provider` block of its own (since 2.0.0): it uses your `githu
 * **Membership is authoritative.** Removing a login from `admins` or `members` removes that person from the organization. Each team's `maintainers` and `members` lists are authoritative too: anyone added to the team by hand is removed on the next apply.
 * **Teams on a repository must be managed here.** The keys of a repository's `teams` map must also be keys of `teams`.
 * **Removing a repository archives it.** `archive_on_destroy` defaults to `true`, so taking a repository out of `repositories` archives it on GitHub instead of deleting it.
-* **`settings` replaces unset values with defaults.** With `settings = null` (the default) the organization's settings are left alone. Once you set `settings`, `billing_email` is required, and every other setting you leave out is set to the module's default rather than left as it is. Some of those defaults are permissive, so set the ones you care about explicitly:
-
-  | Setting | Default when left out |
-  | ------- | --------------------- |
-  | `default_repository_permission` | `read` |
-  | `members_can_create_repositories`, `_public_repositories`, `_private_repositories` | `true` |
-  | `members_can_create_pages`, `_public_pages`, `_private_pages` | `true` |
-  | `members_can_create_internal_repositories`, `members_can_fork_private_repositories` | `false` |
-  | `has_organization_projects`, `has_repository_projects` | `true` |
-  | `web_commit_signoff_required` | `false` |
-  | `dependabot_alerts_…`, `dependabot_security_updates_…`, `dependency_graph_…`, `secret_scanning_…`, `secret_scanning_push_protection_…`, `advanced_security_enabled_for_new_repositories` | `false` |
-
+* **Omitted fields in `settings` keep their live values.** With `settings = null` (the default) the organization's settings are left alone. When you set `settings`, every field you leave out—including `billing_email`, profile fields, and security flags—falls back to the organization's current live value on GitHub (read via `GET /orgs/{org}`). Set a field explicitly whenever you want Terraform to enforce it; Terraform will not correct drift on fields you leave out.
 * **Drift reports.** The `unmanaged_members`, `unmanaged_repositories`, `unmanaged_teams` and `unmanaged_outside_collaborators` outputs list what exists in the organization but isn't in your configuration: people added by hand, repositories created in the web UI, and so on. Check them after a plan.
 * **Large organizations plan slowly.** Every plan reads each repository in the organization, one API call each, to fill the `private_repositories`, `public_repositories` and `repository_resources` outputs. In an organization with hundreds of repositories that takes time and uses part of the token's rate limit.
 
@@ -92,6 +81,7 @@ No modules.
 | [github_organization.org](https://registry.terraform.io/providers/integrations/github/latest/docs/data-sources/organization) | data source |
 | [github_organization_teams.org](https://registry.terraform.io/providers/integrations/github/latest/docs/data-sources/organization_teams) | data source |
 | [github_repository.repo](https://registry.terraform.io/providers/integrations/github/latest/docs/data-sources/repository) | data source |
+| [github_rest_api.org_settings](https://registry.terraform.io/providers/integrations/github/latest/docs/data-sources/rest_api) | data source |
 | [github_rest_api.outside_collaborators](https://registry.terraform.io/providers/integrations/github/latest/docs/data-sources/rest_api) | data source |
 
 ## Inputs
@@ -102,7 +92,7 @@ No modules.
 | <a name="input_members"></a> [members](#input\_members) | Logins of the organization's members. Authoritative: removing a login removes that person from the organization. | `list(string)` | `[]` | no |
 | <a name="input_organization"></a> [organization](#input\_organization) | GitHub Organization Name | `string` | n/a | yes |
 | <a name="input_repositories"></a> [repositories](#input\_repositories) | Repositories to create or manage, keyed by name. A repository's teams must be keys of teams. | <pre>map(object({<br/>    description          = optional(string)<br/>    default_branch       = optional(string) # unmanaged when unset; the branch must already exist<br/>    homepage_url         = optional(string)<br/>    visibility           = optional(string)<br/>    has_issues           = optional(bool)<br/>    has_projects         = optional(bool)<br/>    has_wiki             = optional(bool)<br/>    gitignore_template   = optional(string)<br/>    license_template     = optional(string)<br/>    vulnerability_alerts = optional(bool)<br/><br/>    allow_auto_merge            = optional(bool)<br/>    allow_merge_commit          = optional(bool)<br/>    allow_rebase_merge          = optional(bool)<br/>    allow_squash_merge          = optional(bool)<br/>    delete_branch_on_merge      = optional(bool)<br/>    squash_merge_commit_title   = optional(string) # defaults to PR_TITLE (GitHub's own default is COMMIT_OR_PR_TITLE)<br/>    squash_merge_commit_message = optional(string) # defaults to PR_BODY (GitHub's own default is COMMIT_MESSAGES)<br/>    pages                       = optional(bool)<br/>    pages_cname                 = optional(string)<br/>    pages_https_enforced        = optional(bool) # unmanaged when unset; requires pages_cname<br/>    pages_path                  = optional(string)<br/>    topics                      = optional(list(string))<br/>    teams                       = optional(map(string)) # team name -> permission (pull, push, maintain, admin)<br/>    collaborators               = optional(map(string)) # username -> permission (pull, triage, push, maintain, admin)<br/><br/>    archived           = optional(bool) # GitHub cannot unarchive via the API; this is one-way<br/>    archive_on_destroy = optional(bool) # defaults to true: removing a repo from the map archives it<br/>  }))</pre> | `{}` | no |
-| <a name="input_settings"></a> [settings](#input\_settings) | Organization settings. null (the default) leaves them alone. When set, billing\_email is required, and every setting left out is set to the module's default (see the README), not left as it is. | <pre>object({<br/>    billing_email    = string<br/>    blog             = optional(string)<br/>    company          = optional(string)<br/>    description      = optional(string)<br/>    email            = optional(string)<br/>    location         = optional(string)<br/>    name             = optional(string)<br/>    twitter_username = optional(string)<br/><br/>    has_organization_projects = optional(bool)<br/>    has_repository_projects   = optional(bool)<br/><br/>    default_repository_permission            = optional(string)<br/>    members_can_create_internal_repositories = optional(bool)<br/>    members_can_create_pages                 = optional(bool)<br/>    members_can_create_private_pages         = optional(bool)<br/>    members_can_create_private_repositories  = optional(bool)<br/>    members_can_create_public_pages          = optional(bool)<br/>    members_can_create_public_repositories   = optional(bool)<br/>    members_can_create_repositories          = optional(bool)<br/>    members_can_fork_private_repositories    = optional(bool)<br/>    web_commit_signoff_required              = optional(bool)<br/><br/>    advanced_security_enabled_for_new_repositories               = optional(bool)<br/>    dependabot_alerts_enabled_for_new_repositories               = optional(bool)<br/>    dependabot_security_updates_enabled_for_new_repositories     = optional(bool)<br/>    dependency_graph_enabled_for_new_repositories                = optional(bool)<br/>    secret_scanning_enabled_for_new_repositories                 = optional(bool)<br/>    secret_scanning_push_protection_enabled_for_new_repositories = optional(bool)<br/><br/>  })</pre> | `null` | no |
+| <a name="input_settings"></a> [settings](#input\_settings) | Organization settings. null (the default) leaves them alone. When set, any field left out keeps the organization's current live value on GitHub (and Terraform will not correct drift on omitted fields). | <pre>object({<br/>    billing_email    = optional(string)<br/>    blog             = optional(string)<br/>    company          = optional(string)<br/>    description      = optional(string)<br/>    email            = optional(string)<br/>    location         = optional(string)<br/>    name             = optional(string)<br/>    twitter_username = optional(string)<br/><br/>    has_organization_projects = optional(bool)<br/>    has_repository_projects   = optional(bool)<br/><br/>    default_repository_permission            = optional(string)<br/>    members_can_create_internal_repositories = optional(bool)<br/>    members_can_create_pages                 = optional(bool)<br/>    members_can_create_private_pages         = optional(bool)<br/>    members_can_create_private_repositories  = optional(bool)<br/>    members_can_create_public_pages          = optional(bool)<br/>    members_can_create_public_repositories   = optional(bool)<br/>    members_can_create_repositories          = optional(bool)<br/>    members_can_fork_private_repositories    = optional(bool)<br/>    web_commit_signoff_required              = optional(bool)<br/><br/>    advanced_security_enabled_for_new_repositories               = optional(bool)<br/>    dependabot_alerts_enabled_for_new_repositories               = optional(bool)<br/>    dependabot_security_updates_enabled_for_new_repositories     = optional(bool)<br/>    dependency_graph_enabled_for_new_repositories                = optional(bool)<br/>    secret_scanning_enabled_for_new_repositories                 = optional(bool)<br/>    secret_scanning_push_protection_enabled_for_new_repositories = optional(bool)<br/><br/>  })</pre> | `null` | no |
 | <a name="input_teams"></a> [teams](#input\_teams) | Teams to create, keyed by name. Each team's maintainers and members lists are authoritative. | <pre>map(object({<br/>    description    = optional(string)<br/>    privacy        = optional(string)<br/>    parent_team_id = optional(string)<br/><br/>    maintainers = optional(list(string))<br/>    members     = optional(list(string))<br/>  }))</pre> | `{}` | no |
 
 ## Outputs
@@ -199,6 +189,14 @@ moved {
   to   = module.organization.github_repository_collaborator.collaborator["<repo>:<username>"]
 }
 ```
+
+## Upgrading to v3.0.0
+
+v3.0.0 changes how omitted fields in `settings` behave: instead of forcing hardcoded module defaults, every omitted field—including `billing_email`—now falls back to the organization's current live value on GitHub.
+
+1. Review your `settings` block. Terraform no longer corrects drift on fields you leave out, so add any setting you want Terraform to actively enforce (for example `members_can_create_public_repositories = false` or `secret_scanning_push_protection_enabled_for_new_repositories = true`).
+2. Bump `version` to `"~> 3.0"`, run `terraform init -upgrade`, and run `terraform plan`.
+3. For configurations already applied on v2.x, live values already match the previous defaults, so expect no changes on the first plan.
 
 ## Upgrading to v2.0.0
 
