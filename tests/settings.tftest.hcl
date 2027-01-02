@@ -282,6 +282,62 @@ run "settings_falls_back_to_defaults_when_api_omits_keys" {
   }
 }
 
+run "settings_handles_heterogeneous_live_api_payload" {
+  command = plan
+
+  override_data {
+    target = data.github_rest_api.org_settings[0]
+    values = {
+      body = jsonencode({
+        login                         = "example-org"
+        id                            = 123456
+        billing_email                 = "billing@example.com"
+        name                          = "Example Org"
+        description                   = "Live description"
+        email                         = null
+        public_repos                  = 10
+        has_organization_projects     = false
+        has_repository_projects       = true
+        default_repository_permission = "none"
+        plan = {
+          name          = "team"
+          space         = 976562499
+          private_repos = 0
+          filled_seats  = 2
+          seats         = 2
+        }
+      })
+    }
+  }
+
+  variables {
+    organization = "example-org"
+    settings = {
+      description = "Updated description"
+    }
+  }
+
+  assert {
+    condition     = github_organization_settings.org[0].billing_email == "billing@example.com"
+    error_message = "Expected billing_email from heterogeneous live payload."
+  }
+
+  assert {
+    condition     = github_organization_settings.org[0].description == "Updated description"
+    error_message = "Expected explicit description to override live value."
+  }
+
+  assert {
+    condition     = github_organization_settings.org[0].has_organization_projects == false
+    error_message = "Expected has_organization_projects from heterogeneous live payload."
+  }
+
+  assert {
+    condition     = github_organization_settings.org[0].default_repository_permission == "none"
+    error_message = "Expected default_repository_permission from heterogeneous live payload."
+  }
+}
+
 run "settings_fails_precondition_when_billing_email_unavailable" {
   command = plan
 

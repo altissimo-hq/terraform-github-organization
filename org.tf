@@ -11,7 +11,7 @@ data "github_rest_api" "org_settings" {
 }
 
 locals {
-  live_org_settings = var.settings == null ? {} : jsondecode(data.github_rest_api.org_settings[0].body)
+  live_org_settings = jsondecode(var.settings == null ? "{}" : data.github_rest_api.org_settings[0].body)
   effective_billing_email = var.settings == null ? null : (
     var.settings.billing_email != null ? var.settings.billing_email : try(local.live_org_settings.billing_email, null)
   )
